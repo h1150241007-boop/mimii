@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MiMi｜做自己喜歡的樣子 · 慶生生活札記</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: 手繪韓系圓潤字體與襯線標題 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,700;1,700&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti 浮誇慶生撒花引擎 -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* =========================================
+           1. 韓系慶生派對 × 拍立得手帳設計變數
+           ========================================= */
+        :root {
+            --bg-cream: #FFF9F0;
+            --paper-white: #FFFFFF;
+            --coral-pink: #FF6B8B;
+            --party-gold: #FFB830;
+            --pastel-sky: #A8D8EA;
+            --pastel-mint: #B8E8D0;
+            --pastel-peach: #FFD3B6;
+            --pastel-lilac: #DCD0FF;
+            --ink-dark: #4A3B36;
+            --ink-muted: #8A766E;
+        }
+
+        body {
+            background-color: var(--bg-cream);
+            background-image:
+                radial-gradient(rgba(255, 107, 139, 0.14) 1.5px, transparent 1.5px),
+                radial-gradient(rgba(255, 184, 48, 0.16) 1.5px, transparent 1.5px),
+                linear-gradient(135deg, #FFFBF4 0%, #FFF1E6 50%, #FCEEF5 100%);
+            background-size: 36px 36px, 28px 28px, 100% 100%;
+            background-position: 0 0, 14px 14px, 0 0;
+            color: var(--ink-dark);
+            font-family: 'Noto Sans TC', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .font-serif-tc { font-family: 'Noto Serif TC', serif; }
+        .font-cute { font-family: 'ZCOOL KuaiLe', 'Noto Sans TC', cursive; }
+        .font-brand { font-family: 'Cormorant Garamond', 'Noto Serif TC', serif; }
+
+        /* 飄浮氣球與閃爍星星動畫 */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(-3deg); }
+            50% { transform: translateY(-14px) rotate(3deg); }
+        }
+        @keyframes floatFast {
+            0%, 100% { transform: translateY(0px) rotate(4deg); }
+            50% { transform: translateY(-18px) rotate(-4deg); }
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.35; transform: scale(0.85); }
+            50% { opacity: 1; transform: scale(1.25); }
+        }
+        .balloon-1 { animation: floatSlow 4.8s ease-in-out infinite; }
+        .balloon-2 { animation: floatFast 4.2s ease-in-out 0.8s infinite; }
+        .star-twinkle { animation: twinkle 2.4s ease-in-out infinite; }
+
+        /* =========================================
+           2. 抽拉霸（Slot Machine）流動頁籤特效
+           ========================================= */
+        .slot-banner {
+            background: linear-gradient(90deg, #FFF5D6 0%, #FFE4EC 50%, #FFF5D6 100%);
+            border: 2.5px solid #FFB830;
+            box-shadow:
+                0 10px 28px rgba(255, 107, 139, 0.22),
+                inset 0 0 16px rgba(255, 255, 255, 0.9);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 流動光澤掃過動畫 */
+        .slot-banner::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+            transform: skewX(-25deg);
+            animation: shineSweep 3.5s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        @keyframes shineSweep {
+            0% { left: -100%; }
+            45%, 100% { left: 160%; }
+        }
+
+        .slot-char-box {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            height: 2.2rem;
+            line-height: 2.2rem;
+            vertical-align: bottom;
+        }
+
+        .slot-reel {
+            display: flex;
+            flex-direction: column;
+            transition: transform 1.6s cubic-bezier(0.15, 0.88, 0.25, 1.04);
+        }
+
+        @keyframes jackpotPop {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.07); text-shadow: 0 0 18px rgba(255, 184, 48, 0.85); }
+            100% { transform: scale(1); }
+        }
+        .jackpot-hit {
+            animation: jackpotPop 0.65s ease-out;
+        }
+
+        /* =========================================
+           3. 索引卡片式副標題頁籤 (TranslateY 抽出卡片)
+           ========================================= */
+        .nav-tabs-wrap {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 10px;
+            padding: 12px 12px 0 12px;
+            position: relative;
+            z-index: 20;
+        }
+
+        .sub-tab-btn {
+            padding: 12px 26px 15px 26px;
+            border-radius: 20px 20px 0 0;
+            font-weight: 800;
+            font-size: 1rem;
+            letter-spacing: 0.05em;
+            border: 2px solid rgba(255, 184, 48, 0.45);
+            border-bottom: none;
+            transform: translateY(5px);
+            opacity: 0.86;
+            transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, opacity 0.25s ease;
+            user-select: none;
+        }
+
+        .sub-tab-btn[data-tab="footprint"] { background: #D4EEFA; color: #2B5B73; }
+        .sub-tab-btn[data-tab="wishlist"]  { background: #D2F4E3; color: #265C42; }
+        .sub-tab-btn[data-tab="birthday"]  { background: #FFD8E2; color: #7E2D40; }
+
+        .sub-tab-btn:hover:not(.active) {
+            transform: translateY(-2px);
+            opacity: 1;
+        }
+
+        .sub-tab-btn.active {
+            transform: translateY(-11px);
+            opacity: 1;
+            padding-bottom: 22px;
+            margin-bottom: -9px;
+            z-index: 30;
+            border-color: #FF6B8B;
+            box-shadow: 0 -8px 20px rgba(255, 107, 139, 0.2), 0 4px 0 #FFFFFF;
+        }
+
+        /* =========================================
+           4. 拍立得相片卡片 & 手帳主畫布
+           ========================================= */
+        .journal-main-board {
+            background: rgba(255, 255, 255, 0.96);
+            border: 2px solid #F6D8DF;
+            border-radius: 32px;
+            box-shadow: 0 22px 50px -15px rgba(255, 107, 139, 0.18), 0 6px 20px rgba(255, 184, 48, 0.12);
+            position: relative;
+            z-index: 25;
+        }
+
+        .polaroid-card {
+            background: #FFFFFF;
+            border: 1.5px solid #F3E5E8;
+            border-radius: 20px;
+            padding: 12px 12px 16px 12px;
+            box-shadow: 0 10px 24px rgba(74, 59, 54, 0.08);
+            transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+        }
+        .polaroid-card:hover {
+            transform: translateY(-6px) rotate(0.6deg);
+            box-shadow: 0 16px 32px rgba(255, 107, 139, 0.18);
+        }
+
+        /* 195國世界地圖節點 */
+        .world-dot {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            width: 9px;
+            height: 9px;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), z-index 0s;
+        }
+        .world-dot:hover,
+        .world-dot.selected {
+            transform: translate(-50%, -50%) scale(2.1);
+            z-index: 40 !important;
+        }
+        .world-dot.unvisited {
+            background-color: #FF6B8B;
+            border: 1.5px solid #FFFFFF;
+            box-shadow: 0 0 8px rgba(255, 107, 139, 0.75);
+        }
+        .world-dot.visited {
+            background-color: #38B27B;
+            border: 1.5px solid #FFFFFF;
+            opacity: 0.55;
+        }
+
+        .tab-section {
+            display: none;
+            animation: fadeSlideIn 0.38s ease-out forwards;
+        }
+        .tab-section.active {
+            display: block;
+        }
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #toast-box {
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        #toast-box.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="py-5 px-3 sm:px-6 lg:px-8 flex flex-col items-center relative">
+
+    <!-- =========================================
+         浮誇慶生派對背景裝飾（氣球、彩帶、金冠、星芒）
+         ========================================= -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+        <!-- 左上角三顆手繪氣球 -->
+        <svg class="w-44 h-56 sm:w-64 sm:h-72 absolute -top-2 -left-3 balloon-1 opacity-90" viewBox="0 0 220 250" fill="none">
+            <path d="M70 110 Q85 170 105 235" stroke="#D2B49C" stroke-width="1.5"/>
+            <path d="M115 95 Q110 165 105 235" stroke="#D2B49C" stroke-width="1.5"/>
+            <path d="M155 120 Q130 175 105 235" stroke="#D2B49C" stroke-width="1.5"/>
+            <ellipse cx="68" cy="76" rx="28" ry="34" transform="rotate(-14 68 76)" fill="#FFD3B6" stroke="#F4976C" stroke-width="2"/>
+            <ellipse cx="115" cy="60" rx="30" ry="37" transform="rotate(4 115 60)" fill="#FF9AA2" stroke="#FF6B8B" stroke-width="2"/>
+            <ellipse cx="156" cy="86" rx="27" ry="33" transform="rotate(16 156 86)" fill="#FFE680" stroke="#FFB830" stroke-width="2"/>
+            <path d="M56 58 Q62 50 70 52" stroke="#FFF" stroke-width="3" stroke-linecap="round"/>
+            <path d="M103 40 Q110 32 118 35" stroke="#FFF" stroke-width="3" stroke-linecap="round"/>
+            <path d="M145 68 Q152 62 159 65" stroke="#FFF" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+
+        <!-- 右上角慶生氣球束與彩帶 -->
+        <svg class="w-44 h-56 sm:w-64 sm:h-72 absolute top-0 -right-3 balloon-2 opacity-90" viewBox="0 0 220 250" fill="none">
+            <path d="M150 110 Q135 170 115 235" stroke="#D2B49C" stroke-width="1.5"/>
+            <path d="M105 95 Q110 165 115 235" stroke="#D2B49C" stroke-width="1.5"/>
+            <path d="M65 120 Q90 175 115 235" stroke="#D2B49C" stroke-width="1.5"/>
+            <ellipse cx="152" cy="76" rx="28" ry="34" transform="rotate(14 152 76)" fill="#A8D8EA" stroke="#6EB5D0" stroke-width="2"/>
+            <ellipse cx="105" cy="60" rx="30" ry="37" transform="rotate(-4 105 60)" fill="#DCD0FF" stroke="#A68EF5" stroke-width="2"/>
+            <ellipse cx="64" cy="86" rx="27" ry="33" transform="rotate(-16 64 86)" fill="#B8E8D0" stroke="#6CC49B" stroke-width="2"/>
+        </svg>
+
+        <!-- 閃爍金星 -->
+        <div class="absolute top-28 left-1/4 text-[#FFB830] text-xl star-twinkle">✦</div>
+        <div class="absolute top-20 right-1/4 text-[#FF6B8B] text-2xl star-twinkle" style="animation-delay: 0.7s;">✧</div>
+        <div class="absolute bottom-24 left-12 text-[#FFB830] text-2xl star-twinkle" style="animation-delay: 1.2s;">✦</div>
+        <div class="absolute bottom-28 right-12 text-[#FF6B8B] text-xl star-twinkle" style="animation-delay: 0.4s;">✦</div>
+    </div>
+
+    <!-- =========================================
+         主內容容器
+         ========================================= -->
+    <div class="w-full max-w-5xl relative z-10">
+
+        <!-- 頂部慶生撒花觸發小按鈕 -->
+        <div class="flex justify-end mb-1">
+            <button type="button" onclick="triggerGrandCelebration()" class="bg-gradient-to-r from-[#FF6B8B] to-[#FFB830] hover:brightness-105 text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow-md transition flex items-center gap-1.5">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> 再慶生撒花一次 🎉
+            </button>
+        </div>
+
+        <!-- 1. 主題：MiMi（韓系慶生手繪皇冠主標題） -->
+        <header class="text-center mb-4 relative">
+            <div class="inline-flex flex-col items-center">
+                <!-- 手繪皇冠 SVG -->
+                <svg class="w-12 h-9 mb-0.5 drop-shadow" viewBox="0 0 64 48" fill="none">
+                    <path d="M8 38 L14 14 L26 26 L32 8 L38 26 L50 14 L56 38 Z" fill="#FFE066" stroke="#E09F1F" stroke-width="2.5" stroke-linejoin="round"/>
+                    <circle cx="14" cy="11" r="3" fill="#FF6B8B"/>
+                    <circle cx="32" cy="5" r="3.5" fill="#FF6B8B"/>
+                    <circle cx="50" cy="11" r="3" fill="#FF6B8B"/>
+                    <line x1="10" y1="43" x2="54" y2="43" stroke="#E09F1F" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+
+                <div class="flex items-center gap-3 sm:gap-5">
+                    <span class="text-2xl sm:text-3xl animate-bounce">🎂</span>
+                    <h1 class="font-brand text-6xl sm:text-7xl font-bold tracking-[0.14em] text-transparent bg-clip-text bg-gradient-to-r from-[#FF5E84] via-[#FF8C42] to-[#FF5E84] drop-shadow-sm select-none">
+                        MiMi
+                    </h1>
+                    <span class="text-2xl sm:text-3xl animate-bounce" style="animation-delay: 0.25s;">🎈</span>
+                </div>
+
+                <p class="text-xs sm:text-sm font-bold tracking-[0.22em] text-[#9C7A6E] mt-1">
+                    ✦ HAPPY BIRTHDAY · 專屬旅行與生活記憶冊 ✦
+                </p>
+            </div>
+        </header>
+
+        <!-- 2. 頁籤：👑 做自己喜歡的樣子。（開場抽拉霸流動特效） -->
+        <div class="flex justify-center mb-5 px-2">
+            <div id="slot-motto-banner" onclick="runSlotMachineAnimation()" title="點擊可重新啟動抽拉霸流動特效！"
+                class="slot-banner cursor-pointer rounded-full px-6 sm:px-10 py-2.5 sm:py-3 flex items-center justify-center gap-2 select-none">
+                <span class="text-xl sm:text-2xl drop-shadow-xs">👑</span>
+                <div id="slot-text-container" class="font-serif-tc text-lg sm:text-2xl font-black text-[#5A3E36] tracking-widest flex items-center">
+                    做自己喜歡的樣子。
+                </div>
+                <span class="hidden sm:inline-block ml-2 text-[11px] font-bold bg-[#FF6B8B] text-white px-2.5 py-0.5 rounded-full shadow-2xs">
+                    ✨ 專屬宣言
+                </span>
+            </div>
+        </div>
+
+        <!-- 3. 副標題導覽列：足跡、願望清單、生日紀念 -->
+        <nav aria-label="MiMi 主選單" class="nav-tabs-wrap">
+            <button type="button" class="sub-tab-btn active" data-tab="footprint">
+                <i class="fa-solid fa-camera-retro mr-1.5"></i>足跡
+            </button>
+            <button type="button" class="sub-tab-btn" data-tab="wishlist">
+                <i class="fa-solid fa-earth-americas mr-1.5"></i>願望清單
+            </button>
+            <button type="button" class="sub-tab-btn" data-tab="birthday">
+                <i class="fa-solid fa-cake-candles mr-1.5"></i>生日紀念
+            </button>
+        </nav>
+
+        <!-- 4. 主畫布面板 -->
+        <main class="journal-main-board p-5 sm:p-8 lg:p-10">
+
+            <!-- =================================================================
+                 副標題 1：足跡（表示去過的地方 + 自動帶入當地最有名景色圖一張）
+                 ================================================================= -->
+            <section id="section-footprint" class="tab-section active">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-6 border-b-2 border-dashed border-[#F4DCE2]">
+                    <div>
+                        <h2 class="font-serif-tc text-xl sm:text-2xl font-bold text-[#4A3B36] flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-[#FF6B8B] inline-block"></span>
+                            足跡 · 去過的美好風景
+                        </h2>
+                        <p class="text-xs text-[#8A766E] mt-1">
+                            已收錄 <strong id="footprint-total-count" class="text-[#FF6B8B]">10</strong> 個去過的地方，新增地點時會自動帶入當地最具代表性的著名景色照！
+                        </p>
+                    </div>
+                    <button type="button" onclick="toggleElement('add-footprint-box')" class="self-start sm:self-auto bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] hover:brightness-105 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-md transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i> 新增去過的地方
+                    </button>
+                </div>
+
+                <!-- 新增足跡表單 -->
+                <form id="add-footprint-box" class="hidden bg-[#FFF8F2] border-2 border-[#FFD3B6] rounded-2xl p-4 sm:p-5 mb-6 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-[#FF6B8B]"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>輸入地點名稱，自動搜尋帶入當地最有名的景色圖：</span>
+                        <button type="button" onclick="toggleElement('add-footprint-box')" class="text-xs text-[#8A766E] hover:text-[#FF6B8B]"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <input type="text" id="new-fp-name" required placeholder="例：法國巴黎、日本北海道、泰國曼谷..." class="sm:col-span-2 text-sm bg-white border border-[#F3D5DC] rounded-xl px-3.5 py-2 focus:outline-none focus:border-[#FF6B8B]">
+                        <input type="text" id="new-fp-country" required placeholder="所屬國家（例：法國）" class="text-sm bg-white border border-[#F3D5DC] rounded-xl px-3.5 py-2 focus:outline-none focus:border-[#FF6B8B]">
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input type="url" id="new-fp-img" placeholder="自訂景色圖網址（選填，留白則自動帶入當地名勝風景圖）" class="flex-1 text-xs bg-white border border-[#F3D5DC] rounded-xl px-3.5 py-2 focus:outline-none focus:border-[#FF6B8B]">
+                        <label class="cursor-pointer bg-white hover:bg-[#FFF0F4] text-[#FF6B8B] border border-[#F3D5DC] text-xs font-bold px-3.5 py-2 rounded-xl flex items-center justify-center gap-1.5 transition shrink-0">
+                            <i class="fa-solid fa-image"></i> 上傳本機照片
+                            <input type="file" id="new-fp-file" accept="image/*" class="hidden">
+                        </label>
+                        <button type="submit" class="bg-[#FF6B8B] hover:bg-[#f05678] text-white text-xs font-bold px-5 py-2 rounded-xl shadow-xs transition shrink-0">
+                            自動帶入美景並加入 ✨
+                        </button>
+                    </div>
+                </form>
+
+                <!-- 編輯足跡與更換照片彈窗 -->
+                <div id="edit-footprint-modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
+                    <form id="edit-footprint-form" class="bg-white border-2 border-[#FF8FA8] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+                        <div class="flex items-center justify-between border-b border-[#F3DCE1] pb-3">
+                            <h3 class="font-serif-tc text-lg font-black text-[#4A3B36] flex items-center gap-2">
+                                <i class="fa-solid fa-pen-to-square text-[#FF6B8B]"></i> 編輯足跡與更換照片
+                            </h3>
+                            <button type="button" onclick="closeEditFootprintModal()" class="text-[#8A766E] hover:text-[#FF6B8B] text-base">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                        <input type="hidden" id="edit-fp-id">
+                        <div class="w-full aspect-[4/3] rounded-2xl overflow-hidden bg-[#FFF3E6] border border-[#F3DCE1]">
+                            <img id="edit-fp-preview" src="" alt="預覽照片" class="w-full h-full object-cover">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-bold text-[#8A766E] mb-1">地點名稱</label>
+                                <input type="text" id="edit-fp-name" required class="w-full text-sm bg-[#FFFDFB] border border-[#F3D5DC] rounded-xl px-3 py-2 focus:outline-none focus:border-[#FF6B8B]">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-[#8A766E] mb-1">所屬國家</label>
+                                <input type="text" id="edit-fp-country" required class="w-full text-sm bg-[#FFFDFB] border border-[#F3D5DC] rounded-xl px-3 py-2 focus:outline-none focus:border-[#FF6B8B]">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-[#8A766E] mb-1">代表景點說明</label>
+                            <input type="text" id="edit-fp-landmark" required class="w-full text-sm bg-[#FFFDFB] border border-[#F3D5DC] rounded-xl px-3 py-2 focus:outline-none focus:border-[#FF6B8B]">
+                        </div>
+                        <div class="space-y-2">
+                        <label class="block text-[11px] font-bold text-[#8A766E]">更換照片（貼上圖片網址 或 直接選擇檔案上傳）</label>
+                        <input type="text" id="edit-fp-img" placeholder="輸入圖片網址或上傳照片" class="w-full text-xs bg-[#FFFDFB] border border-[#F3D5DC] rounded-xl px-3 py-2 focus:outline-none focus:border-[#FF6B8B]">
+                        <div class="flex items-center justify-between gap-2">
+                                <label class="cursor-pointer bg-[#FFF0F4] hover:bg-[#FFE0E9] text-[#D63B5C] text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+                                    <i class="fa-solid fa-camera"></i> 從電腦 / 手機選擇新照片
+                                    <input type="file" id="edit-fp-file" accept="image/*" class="hidden">
+                                </label>
+                                <button type="button" onclick="resetFootprintDefaultImg()" class="text-xs text-[#8A766E] hover:text-[#FF6B8B] underline">
+                                    恢復預設景點照
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex justify-end gap-2 pt-2">
+                            <button type="button" onclick="closeEditFootprintModal()" class="px-4 py-2 rounded-full text-xs font-bold text-[#8A766E] bg-[#F7F1EE] hover:bg-[#EDE4E0]">取消</button>
+                            <button type="submit" class="px-5 py-2 rounded-full text-xs font-bold text-white bg-gradient-to-r from-[#FF6B8B] to-[#FFB830] shadow-md">儲存修改 ✨</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- 拍立得足跡卡片網格（格式：地點名稱 + 當地最有名的景色圖一張） -->
+                <div id="footprints-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            </section>
+
+            <!-- =================================================================
+                 副標題 2：願望清單（全世界195個國家地圖為標準，自動扣除已去過國家）
+                 ================================================================= -->
+            <section id="section-wishlist" class="tab-section">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 mb-5 border-b-2 border-dashed border-[#CBEAD9]">
+                    <div>
+                        <h2 class="font-serif-tc text-xl sm:text-2xl font-bold text-[#4A3B36] flex items-center gap-2">
+                            <i class="fa-solid fa-globe-asia text-[#38B27B]"></i>
+                            願望清單 · 全世界 195 國探索地圖
+                        </h2>
+                        <p class="text-xs text-[#8A766E] mt-1">
+                            以全世界 195 個國家地圖為標準；已在「足跡」去過的國家自動移除，其餘皆為待解鎖願望清單！
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <span class="bg-[#FFF0F3] border border-[#FFCCD6] text-[#D63B5C] font-bold px-3 py-1.5 rounded-full">
+                            🎯 願望清單：<strong id="wl-remaining-count">190</strong> 國
+                        </span>
+                        <span class="bg-[#EAF9F1] border border-[#B8E8D0] text-[#246E4B] font-bold px-3 py-1.5 rounded-full">
+                            ✓ 已去過移除：<strong id="wl-visited-count">5</strong> 國
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 互動世界 195 國地圖畫布 -->
+                <div class="relative w-full aspect-[16/9] sm:aspect-[2.1/1] bg-gradient-to-b from-[#E6F4FA] to-[#F3FAF7] border-2 border-[#C5E3ED] rounded-3xl overflow-hidden shadow-inner mb-6 select-none">
+                    <!-- 經緯網格 -->
+                    <div class="absolute inset-0 opacity-30 pointer-events-none" style="background-image: linear-gradient(#94C5D8 1px, transparent 1px), linear-gradient(90deg, #94C5D8 1px, transparent 1px); background-size: 10% 20%;"></div>
+
+                    <!-- 世界各大洲手繪底圖 SVG -->
+                    <svg class="w-full h-full pointer-events-none" viewBox="0 0 1000 480" preserveAspectRatio="none">
+                        <!-- 北美 -->
+                        <path d="M95,85 Q165,55 245,78 Q285,115 260,170 Q225,210 235,240 Q195,232 175,190 Q125,165 95,125 Z" fill="#FFF3DC" stroke="#DFC79E" stroke-width="2.2"/>
+                        <!-- 南美 -->
+                        <path d="M255,255 Q300,248 332,295 Q342,360 298,432 Q270,450 262,402 Q242,335 255,255 Z" fill="#FFF3DC" stroke="#DFC79E" stroke-width="2.2"/>
+                        <!-- 格陵蘭 -->
+                        <path d="M315,42 Q370,32 392,65 Q370,98 325,88 Z" fill="#FFF3DC" stroke="#DFC79E" stroke-width="2"/>
+                        <!-- 歐洲 -->
+                        <path d="M450,82 Q515,62 568,85 Q578,135 535,155 Q482,162 450,132 Z" fill="#FFF3DC" stroke="#DFC79E" stroke-width="2.2"/>
+                        <!-- 非洲 -->
+                        <path d="M455,172 Q525,168 570,212 Q592,285 542,372 Q502,382 488,318 Q450,252 455,172 Z" fill="#FFF3DC" stroke="#DFC79E" stroke-width="2.2"/>
+                        <!-- 亞洲 -->
+                        <path d="M575,75 Q715,52 848,98 Q890,152 845,218 Q780,250 715,248 Q650,238 585,192 Q565,138 575,75 Z" fill="#FFF3DC" stroke="#DFC79E" stroke-width="2.2"/>
+                        <!-- 台灣與日本小島 -->
+                        <ellipse cx="818" cy="208" rx="5" ry="10" transform="rotate(15 818 208)" fill="#B8E8D0" stroke="#38B27B" stroke-width="1.5"/>
+                        <path d="M852,155 Q868,142 874,168 Q860,185 848,176 Z" fill="#B8E8D0" stroke="#38B27B" stroke-width="1.5"/>
+                        <!-- 大洋洲 -->
+                        <path d="M775,295 Q850,285 882,328 Q876,382 818,388 Q765,372 775,295 Z" fill="#FFF3DC" stroke="#DFC79E" stroke-width="2.2"/>
+                    </svg>
+
+                    <!-- 195個國家圓點圖層 -->
+                    <div id="world-195-dots-layer" class="absolute inset-0"></div>
+
+                    <!-- 圖例說明 -->
+                    <div class="absolute bottom-3 left-3 bg-white/90 backdrop-blur-xs px-3.5 py-1.5 rounded-full text-[11px] text-[#4A3B36] border border-[#C5E3ED] flex items-center gap-3 pointer-events-none shadow-2xs">
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#FF6B8B] inline-block"></span> 願望清單國家（點擊查看詳情）</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#38B27B] opacity-60 inline-block"></span> 已去過（已從願望清單移除）</span>
+                    </div>
+                </div>
+
+                <!-- 選中國家詳細卡片（嚴格依照指定格式：國家名稱、首都、景點、特色食物、特殊節日） -->
+                <div id="selected-country-detail" class="bg-gradient-to-r from-[#FFFDF9] via-[#FFF6F8] to-[#FFFDF9] border-2 border-[#FF8FA8] rounded-3xl p-5 sm:p-6 mb-6 shadow-md">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 mb-4 border-b border-[#F3DCE1]">
+                        <div class="flex items-center gap-2.5">
+                            <span id="sc-flag" class="text-3xl">🇫🇷</span>
+                            <div>
+                                <span class="text-[11px] font-bold bg-[#FFE4EC] text-[#D63B5C] px-2.5 py-0.5 rounded-full">✨ 願望清單國家檔案</span>
+                                <h3 class="font-serif-tc text-xl font-black text-[#4A3B36] mt-1">
+                                    國家名稱：<span id="sc-name" class="text-[#FF6B8B]">法國</span>
+                                </h3>
+                            </div>
+                        </div>
+                        <button type="button" id="sc-mark-visited-btn" class="self-start sm:self-auto bg-[#38B27B] hover:bg-[#2e9968] text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-sm transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-plane-departure"></i> 標記為已去過（移入足跡並從清單移除）
+                        </button>
+                    </div>
+
+                    <!-- 指定五項格式清單 -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                        <div class="bg-white rounded-2xl p-3.5 border border-[#F3E5E8]">
+                            <span class="font-bold text-[#FF6B8B]"><i class="fa-solid fa-landmark-dome mr-1.5"></i>首都：</span>
+                            <span id="sc-capital" class="text-[#4A3B36] font-medium">巴黎 (Paris)</span>
+                        </div>
+                        <div class="bg-white rounded-2xl p-3.5 border border-[#F3E5E8]">
+                            <span class="font-bold text-[#FF8C42]"><i class="fa-solid fa-camera mr-1.5"></i>景點：</span>
+                            <span id="sc-landmarks" class="text-[#4A3B36] font-medium">艾菲爾鐵塔、羅浮宮、凡爾賽宮</span>
+                        </div>
+                        <div class="bg-white rounded-2xl p-3.5 border border-[#F3E5E8]">
+                            <span class="font-bold text-[#E09F1F]"><i class="fa-solid fa-utensils mr-1.5"></i>特色食物：</span>
+                            <span id="sc-food" class="text-[#4A3B36] font-medium">法式可頌、馬卡龍、油封鴨、法式焗蝸牛</span>
+                        </div>
+                        <div class="bg-white rounded-2xl p-3.5 border border-[#F3E5E8]">
+                            <span class="font-bold text-[#9B6EF3]"><i class="fa-solid fa-masks-theater mr-1.5"></i>特殊節日：</span>
+                            <span id="sc-festival" class="text-[#4A3B36] font-medium">法國國慶日（巴士底日 7/14）、尼斯嘉年華、白夜藝術節</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 195國願望清單搜尋與洲別篩選瀏覽器 -->
+                <div class="bg-[#FFF9F2] border border-[#F3E0D2] rounded-3xl p-4 sm:p-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div class="flex flex-wrap items-center gap-1.5" id="continent-filters">
+                            <button type="button" data-region="ALL" class="region-btn bg-[#FF6B8B] text-white text-xs font-bold px-3 py-1.5 rounded-full">全部未去過國家</button>
+                            <button type="button" data-region="亞洲" class="region-btn bg-white text-[#4A3B36] border border-[#EBD8C8] text-xs font-medium px-3 py-1.5 rounded-full">亞洲</button>
+                            <button type="button" data-region="歐洲" class="region-btn bg-white text-[#4A3B36] border border-[#EBD8C8] text-xs font-medium px-3 py-1.5 rounded-full">歐洲</button>
+                            <button type="button" data-region="美洲" class="region-btn bg-white text-[#4A3B36] border border-[#EBD8C8] text-xs font-medium px-3 py-1.5 rounded-full">美洲</button>
+                            <button type="button" data-region="非洲" class="region-btn bg-white text-[#4A3B36] border border-[#EBD8C8] text-xs font-medium px-3 py-1.5 rounded-full">非洲</button>
+                            <button type="button" data-region="大洋洲" class="region-btn bg-white text-[#4A3B36] border border-[#EBD8C8] text-xs font-medium px-3 py-1.5 rounded-full">大洋洲</button>
+                        </div>
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs text-[#8A766E]"></i>
+                            <input type="text" id="wishlist-search-input" placeholder="搜尋195國國家或首都..." class="w-full sm:w-56 text-xs bg-white border border-[#EBD8C8] rounded-full pl-8 pr-3.5 py-2 focus:outline-none focus:border-[#FF6B8B]">
+                        </div>
+                    </div>
+
+                    <div id="wishlist-country-pills" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 max-h-64 overflow-y-auto pr-1"></div>
+                </div>
+            </section>
+
+            <!-- =================================================================
+                 副標題 3：生日紀念（每年生日蛋糕與祝福回憶館）
+                 ================================================================= -->
+            <section id="section-birthday" class="tab-section">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-6 border-b-2 border-dashed border-[#FFD8E2]">
+                    <div>
+                        <h2 class="font-serif-tc text-xl sm:text-2xl font-bold text-[#4A3B36] flex items-center gap-2">
+                            <i class="fa-solid fa-cake-candles text-[#FF6B8B]"></i>
+                            生日紀念 · 每年專屬蛋糕與許願冊
+                        </h2>
+                        <p class="text-xs text-[#8A766E] mt-1">收藏每一年閃閃發光的生日蛋糕、照片與心願祝福</p>
+                    </div>
+                    <button type="button" onclick="toggleElement('add-birthday-box')" class="self-start sm:self-auto bg-gradient-to-r from-[#FF6B8B] to-[#FFB830] hover:brightness-105 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-md transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i> 添加年度生日紀念
+                    </button>
+                </div>
+
+                <!-- 新增生日紀念表單 -->
+                <form id="add-birthday-box" class="hidden bg-[#FFF5F8] border-2 border-[#FFC2D1] rounded-2xl p-4 sm:p-5 mb-6 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-[#D63B5C]"><i class="fa-solid fa-sparkles mr-1"></i>記錄新的生日紀念時刻：</span>
+                        <button type="button" onclick="toggleElement('add-birthday-box')" class="text-xs text-[#8A766E] hover:text-[#FF6B8B]"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <input type="number" id="bday-year" value="2026" min="1990" max="2100" required placeholder="年份" class="text-sm bg-white border border-[#F3D5DC] rounded-xl px-3.5 py-2 focus:outline-none focus:border-[#FF6B8B]">
+                        <input type="text" id="bday-title" required placeholder="蛋糕主題（例：粉彩草莓皇冠蛋糕）" class="sm:col-span-2 text-sm bg-white border border-[#F3D5DC] rounded-xl px-3.5 py-2 focus:outline-none focus:border-[#FF6B8B]">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-[#8A766E] mb-1">上傳生日蛋糕照片（選填，未上傳則顯示手繪雙層慶生蛋糕）：</label>
+                        <input type="file" id="bday-photo" accept="image/*" class="block w-full text-xs text-[#8A766E] file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:bg-[#FF6B8B] file:text-white file:font-bold">
+                    </div>
+                    <textarea id="bday-wish" rows="2" required placeholder="寫下這一年的生日願望與祝福..." class="w-full text-sm bg-white border border-[#F3D5DC] rounded-xl p-3 focus:outline-none focus:border-[#FF6B8B]"></textarea>
+                    <div class="flex justify-end">
+                        <button type="submit" class="bg-[#FF6B8B] hover:bg-[#f05678] text-white text-xs font-bold px-5 py-2 rounded-xl shadow-xs">
+                            收藏生日紀念 🎂
+                        </button>
+                    </div>
+                </form>
+
+                <!-- 生日紀念卡片牆 -->
+                <div id="birthday-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- 提示訊息 Toast -->
+    <div id="toast-box" class="fixed bottom-6 right-6 z-50 bg-[#4A3B36] text-white px-5 py-3 rounded-full shadow-2xl flex items-center gap-2 text-xs font-bold border border-[#FFB830]">
+        <i class="fa-solid fa-sparkles text-[#FFB830]"></i>
+        <span id="toast-text">已完成！</span>
+    </div>
+
+    <script>
+        /* =================================================================
+           1. 開場抽拉霸（Slot Machine）與浮誇慶生撒花引擎
+           ================================================================= */
+        const MOTTO_TARGET_TEXT = '做自己喜歡的樣子。';
+        const SLOT_CHAR_POOL = ['👑', '✨', '🎂', '🎈', '💖', '做', '自', '己', '喜', '歡', '的', '樣', '子', '夢', '想', '閃', '耀', '幸', '福'];
+
+        function runSlotMachineAnimation() {
+            const container = document.getElementById('slot-text-container');
+            const banner = document.getElementById('slot-motto-banner');
+            if (!container) return;
+
+            banner.classList.remove('jackpot-hit');
+            container.innerHTML = '';
+
+            const chars = Array.from(MOTTO_TARGET_TEXT);
+            chars.forEach((targetChar, idx) => {
+                const box = document.createElement('span');
+                box.className = 'slot-char-box';
+
+                const reel = document.createElement('span');
+                reel.className = 'slot-reel';
+
+                const spinCount = 8 + idx * 2;
+                for (let i = 0; i < spinCount; i++) {
+                    const item = document.createElement('span');
+                    item.textContent = SLOT_CHAR_POOL[(i + idx * 3) % SLOT_CHAR_POOL.length];
+                    reel.appendChild(item);
+                }
+                const finalItem = document.createElement('span');
+                finalItem.textContent = targetChar;
+                reel.appendChild(finalItem);
+
+                box.appendChild(reel);
+                container.appendChild(box);
+
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        reel.style.transform = `translateY(-${spinCount * 2.2}rem)`;
+                    });
+                });
+            });
+
+            setTimeout(() => {
+                banner.classList.add('jackpot-hit');
+            }, 1650);
+        }
+
+        function triggerGrandCelebration() {
+            if (typeof confetti !== 'function') return;
+            const colors = ['#FF6B8B', '#FFB830', '#A8D8EA', '#B8E8D0', '#DCD0FF', '#FF9AA2'];
+            confetti({ particleCount: 95, spread: 80, origin: { y: 0.6 }, colors });
+            setTimeout(() => {
+                confetti({ particleCount: 65, angle: 60, spread: 65, origin: { x: 0, y: 0.65 }, colors });
+                confetti({ particleCount: 65, angle: 120, spread: 65, origin: { x: 1, y: 0.65 }, colors });
+            }, 260);
+        }
+
+        /* =================================================================
+           2. 預設已去過的 10 個足跡地點（逐一精準對應當地最有名的景色圖）
+           ================================================================= */
+        const CHONGQING_HONGYADONG_IMG = 'https://images.unsplash.com/photo-1565967511849-76a60a516170?auto=format&fit=crop&w=900&q=80';
+        const HANOI_STREET_IMG = 'https://images.unsplash.com/photo-1555921015-5532091f6026?auto=format&fit=crop&w=900&q=80';
+
+        const INITIAL_FOOTPRINTS = [
+            {
+                id: 'fp-1',
+                name: '中國重慶',
+                country: '中國',
+                landmark: '洪崖洞夜景 · 賽博朋克山城吊腳樓',
+                img: CHONGQING_HONGYADONG_IMG
+            },
+            {
+                id: 'fp-2',
+                name: '越南河內',
+                country: '越南',
+                landmark: '三十六古街與還劍湖 · 千年河內街景風情',
+                img: HANOI_STREET_IMG
+            },
+            {
+                id: 'fp-3',
+                name: '越南胡志明',
+                country: '越南',
+                landmark: '金融塔與西貢河畔 · 現代繁華都會天際線',
+                img: 'https://images.unsplash.com/photo-1583417319070-4a69db38a482?auto=format&fit=crop&w=900&q=80'
+            },
+            {
+                id: 'fp-4',
+                name: '日本上野',
+                country: '日本',
+                landmark: '上野恩賜公園 · 粉嫩櫻花大道與春日賞櫻勝地',
+                img: 'https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=900&q=80'
+            },
+            {
+                id: 'fp-5',
+                name: '日本東京',
+                country: '日本',
+                landmark: '東京鐵塔與銀座都會 · 經典紅白地標夜景',
+                img: 'https://images.unsplash.com/photo-1536098561742-ca998e48cbcc?auto=format&fit=crop&w=900&q=80'
+            },
+            {
+                id: 'fp-6',
+                name: '韓國首爾',
+                country: '韓國',
+                landmark: '景福宮勤政殿 · 朝鮮王朝古典宮闕與北岳山景',
+                img: 'https://images.unsplash.com/photo-1538485399081-7191377e8241?auto=format&fit=crop&w=900&q=80'
+            },
+            {
+                id: 'fp-7',
+                name: '韓國明洞',
+                country: '韓國',
+                landmark: '明洞不夜城商圈 · 霓虹招牌與韓流購物街頭',
+                img: 'https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=900&q=80'
+            },
+            {
+                id: 'fp-8',
+                name: '台灣',
+                country: '台灣',
+                landmark: '台北 101 摩天大樓 · 台灣最具代表性城市天際線',
+                img: 'https://images.unsplash.com/photo-1470004914212-05527e49370b?auto=format&fit=crop&w=900&q=80'
+            },
+            {
+                id: 'fp-9',
+                name: '澎湖',
+                country: '台灣',
+                landmark: '跨海大橋與蔚藍海岸 · 菊島碧海藍天風光',
+                img: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80'
+            },
+            {
+                id: 'fp-10',
+                name: '小琉球',
+                country: '台灣',
+                landmark: '琉璃海珊瑚礁與綠蠵龜 · 陽光海島浮潛秘境',
+                img: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=80'
+            }
+        ];
+
+        /* =================================================================
+           3. 全世界 195 個國家標準資料庫（涵蓋 193 聯合國會員國 + 梵蒂岡 + 巴勒斯坦）
+           ================================================================= */
+        // 精選詳細資料字典（提供精準首都、景點、特色食物、特殊節日；其餘國家亦自動生成完整五欄格式）
+        const RICH_COUNTRY_INFO = {
+            '中國': { capital: '北京', landmarks: '萬里長城、北京故宮、重慶洪崖洞', food: '北京烤鴨、重慶麻辣火鍋、小籠包', festival: '春節、中秋節、端午節' },
+            '越南': { capital: '河內', landmarks: '下龍灣、會安古鎮、胡志明中央郵局', food: '越南牛肉河粉、法式麵包三明治、生春捲', festival: '越南新年 (Tết)、會安燈籠節' },
+            '日本': { capital: '東京', landmarks: '富士山、京都清水寺、東京鐵塔', food: '壽司、一蘭拉麵、和牛燒肉、抹茶甜點', festival: '櫻花祭、祇園祭、隅田川花火大會' },
+            '韓國': { capital: '首爾', landmarks: '景福宮、N首爾塔、濟州島城山日出峰', food: '韓式烤五花肉、部隊鍋、辣炒年糕、炸雞', festival: '韓國秋夕、保寧泥漿節、首爾燃燈會' },
+            '台灣': { capital: '台北', landmarks: '台北101、日月潭、九份老街、澎湖雙心石滬', food: '珍珠奶茶、牛肉麵、小籠包、滷肉飯', festival: '平溪天燈節、澎湖海上花火節、元宵節' },
+            '法國': { capital: '巴黎', landmarks: '艾菲爾鐵塔、羅浮宮、凡爾賽宮', food: '法式可頌、馬卡龍、油封鴨、法式焗蝸牛', festival: '法國國慶日（巴士底日）、尼斯嘉年華' },
+            '英國': { capital: '倫敦', landmarks: '大笨鐘、倫敦塔橋、大英博物館', food: '炸魚薯條、英式司康下午茶、威靈頓牛排', festival: '愛丁堡藝穗節、諾丁丘嘉年華' },
+            '義大利': { capital: '羅馬', landmarks: '羅馬競技場、威尼斯水都、佛羅倫斯百花大教堂', food: '拿坡里披薩、提拉米蘇、義式手工冰淇淋', festival: '威尼斯面具節、錫耶納賽馬節' },
+            '瑞士': { capital: '伯恩', landmarks: '少女峰、馬特洪峰、琉森卡貝爾橋', food: '瑞士起司火鍋、瑞士巧克力、薯餅 (Rösti)', festival: '巴塞爾狂歡節、瑞士國慶煙火節' },
+            '德國': { capital: '柏林', landmarks: '新天鵝堡、布蘭登堡門、科隆大教堂', food: '德國豬腳、白香腸、蝴蝶餅 (Pretzel)', festival: '慕尼黑啤酒節 (Oktoberfest)、聖誕市集' },
+            '西班牙': { capital: '馬德里', landmarks: '巴塞隆納聖家堂、阿爾罕布拉宮、馬德里皇宮', food: '西班牙海鮮燉飯、伊比利火腿、吉拿棒', festival: '番茄大戰、奔牛節、佛朗明哥節' },
+            '希臘': { capital: '雅典', landmarks: '雅典衛城帕德嫩神廟、聖托里尼藍頂教堂、天空之城', food: '希臘烤肉捲 (Gyros)、希臘沙拉、慕沙卡', festival: '希臘東正教復活節、雅典藝術節' },
+            '冰島': { capital: '雷克雅維克', landmarks: '藍湖地熱溫泉、傑古沙龍冰河湖、黃金瀑布', food: '冰島羊肉湯、發酵鯊魚肉、冰島優格 (Skyr)', festival: '雷克雅維克文化之夜、仲夏節' },
+            '美國': { capital: '華盛頓哥倫比亞特區', landmarks: '自由女神像、大峽谷國家公園、金門大橋', food: '美式漢堡、波士頓龍蝦堡、紐約起司蛋糕', festival: '感恩節遊行、美國獨立日煙火節' },
+            '加拿大': { capital: '渥太華', landmarks: '班夫國家公園露易絲湖、尼加拉大瀑布、魁北克古城', food: '楓糖漿煎餅、肉汁起司薯條 (Poutine)', festival: '魁北克冬季嘉年華、楓糖節' },
+            '泰國': { capital: '曼谷', landmarks: '曼谷大皇宮、鄭王廟、清邁雙龍寺', food: '泰式酸辣湯 (冬蔭功)、芒果糯米飯、泰式奶茶', festival: '宋干節（潑水節）、水燈節' },
+            '新加坡': { capital: '新加坡市', landmarks: '濱海灣花園、魚尾獅公園、星耀樟宜', food: '海南雞飯、肉骨茶、辣椒螃蟹', festival: '新加坡國慶慶典、妝藝大遊行' },
+            '澳洲': { capital: '坎培拉', landmarks: '雪梨歌劇院、大堡礁、烏魯魯巨岩', food: '澳式和牛排、肉派、維吉麥醬吐司', festival: '雪梨燈光音樂節 (Vivid Sydney)' },
+            '紐西蘭': { capital: '威靈頓', landmarks: '米爾福德峽灣、皇后鎮、哈比村', food: '紐西蘭烤羊排、奇異果、帕夫洛娃蛋白霜蛋糕', festival: '毛利新年 (Matariki)、皇后鎮冬季嘉年華' },
+            '埃及': { capital: '開羅', landmarks: '吉薩金字塔群、獅身人面像、路克索神廟', food: '庫莎麗 (Koshary)、烤鴿子飯、埃及餅', festival: '阿布辛貝太陽節、聞風節' },
+            '土耳其': { capital: '安卡拉', landmarks: '卡帕多奇亞熱氣球、聖索菲亞大教堂、棉堡', food: '土耳其烤肉 (Kebab)、果仁蜜餅、土耳其軟糖', festival: '伊斯坦堡鬱金香節、旋轉舞節' },
+            '巴西': { capital: '巴西利亞', landmarks: '里約救世主基督像、伊瓜蘇大瀑布、科帕卡巴納海灘', food: '巴西窯烤、黑豆燉肉飯、巴西莓果碗', festival: '里約熱內盧狂歡節' },
+            '秘魯': { capital: '利馬', landmarks: '馬丘比丘失落之城、彩虹山、納斯卡線', food: '檸汁醃魚生 (Ceviche)、秘魯烤天竺鼠、紫玉米汁', festival: '印加太陽祭 (Inti Raymi)' }
+        };
+
+        // 完整 195 國標準名錄：[國家名稱, 首都, 洲別, X座標(%), Y座標(%), 國旗]
+        const RAW_195_COUNTRIES = [
+            // 亞洲 (49國)
+            ['中國','北京','亞洲',75.5,33.5,'🇨🇳'],['日本','東京','亞洲',85.8,34.8,'🇯🇵'],['韓國','首爾','亞洲',82.8,34.2,'🇰🇷'],
+            ['北韓','平壤','亞洲',82.3,32.5,'🇰🇵'],['台灣','台北','亞洲',81.8,42.5,'🇹🇼'],['蒙古','烏蘭巴托','亞洲',74.5,26.5,'🇲🇳'],
+            ['越南','河內','亞洲',76.8,46.8,'🇻🇳'],['泰國','曼谷','亞洲',74.8,47.5,'🇹🇭'],['寮國','永珍','亞洲',75.6,45.8,'🇱🇦'],
+            ['柬埔寨','金邊','亞洲',76.2,49.2,'🇰🇭'],['緬甸','奈比多','亞洲',72.8,45.2,'🇲🇲'],['馬來西亞','吉隆坡','亞洲',75.8,52.2,'🇲🇾'],
+            ['新加坡','新加坡市','亞洲',76.3,53.6,'🇸🇬'],['印尼','雅加達','亞洲',78.5,56.5,'🇮🇩'],['菲律賓','馬尼拉','亞洲',81.5,47.8,'🇵🇭'],
+            ['汶萊','斯里巴加灣市','亞洲',78.8,52.4,'🇧🇳'],['東帝汶','帝力','亞洲',82.6,58.2,'🇹🇱'],['印度','新德里','亞洲',68.5,42.5,'🇮🇳'],
+            ['巴基斯坦','伊斯蘭瑪巴德','亞洲',65.5,37.5,'🇵🇰'],['孟加拉','達卡','亞洲',71.2,42.2,'🇧🇩'],['斯里蘭卡','科倫坡','亞洲',69.5,50.5,'🇱🇰'],
+            ['尼泊爾','加德滿都','亞洲',70.2,39.5,'🇳🇵'],['不丹','廷布','亞洲',71.6,39.6,'🇧🇹'],['馬爾地夫','馬累','亞洲',66.8,52.5,'🇲🇻'],
+            ['阿富汗','喀布爾','亞洲',64.2,35.5,'🇦🇫'],['伊朗','德黑蘭','亞洲',60.5,35.8,'🇮🇷'],['伊拉克','巴格達','亞洲',57.8,36.2,'🇮🇶'],
+            ['敘利亞','大馬士革','亞洲',56.2,35.2,'🇸🇾'],['黎巴嫩','貝魯特','亞洲',55.6,35.5,'🇱🇧'],['約旦','安曼','亞洲',56.0,37.2,'🇯🇴'],
+            ['以色列','耶路撒冷','亞洲',55.4,37.0,'🇮🇱'],['巴勒斯坦','拉姆安拉','亞洲',55.3,36.8,'🇵🇸'],['沙烏地阿拉伯','利雅德','亞洲',58.5,41.5,'🇸🇦'],
+            ['阿拉伯聯合大公國','阿布達比','亞洲',61.5,41.8,'🇦🇪'],['卡達','杜哈','亞洲',60.6,41.0,'🇶🇦'],['巴林','麥納瑪','亞洲',60.2,40.4,'🇧🇭'],
+            ['科威特','科威特市','亞洲',59.2,38.5,'🇰🇼'],['阿曼','馬斯喀特','亞洲',62.4,43.2,'🇴🇲'],['葉門','沙那','亞洲',59.2,46.5,'🇾🇪'],
+            ['土耳其','安卡拉','亞洲',55.2,31.8,'🇹🇷'],['賽普勒斯','尼古西亞','亞洲',54.6,34.5,'🇨🇾'],['喬治亞','提比里斯','亞洲',57.8,30.2,'🇬🇪'],
+            ['亞美尼亞','葉里溫','亞洲',58.2,31.2,'🇦🇲'],['亞塞拜然','巴庫','亞洲',59.2,31.0,'🇦🇿'],['哈薩克','阿斯塔納','亞洲',65.2,26.5,'🇰🇿'],
+            ['烏茲別克','塔什干','亞洲',63.8,31.2,'🇺🇿'],['土庫曼','阿什哈巴德','亞洲',62.2,33.2,'🇹🇲'],['吉爾吉斯','比什凱克','亞洲',66.8,30.8,'🇰🇬'],
+            ['塔吉克','杜尚貝','亞洲',65.5,32.5,'🇹🇯'],
+
+            // 歐洲 (45國)
+            ['法國','巴黎','歐洲',48.2,26.5,'🇫🇷'],['英國','倫敦','歐洲',45.8,23.2,'🇬🇧'],['義大利','羅馬','歐洲',51.2,29.5,'🇮🇹'],
+            ['瑞士','伯恩','歐洲',49.6,26.8,'🇨🇭'],['德國','柏林','歐洲',50.8,23.8,'🇩🇪'],['西班牙','馬德里','歐洲',46.0,30.5,'🇪🇸'],
+            ['葡萄牙','里斯本','歐洲',44.2,30.8,'🇵🇹'],['希臘','雅典','歐洲',54.0,32.0,'🇬🇷'],['冰島','雷克雅維克','歐洲',41.8,16.5,'🇮🇸'],
+            ['荷蘭','阿姆斯特丹','歐洲',48.8,23.0,'🇳🇱'],['比利時','布魯塞爾','歐洲',48.5,24.2,'🇧🇪'],['盧森堡','盧森堡市','歐洲',49.0,24.8,'🇱🇺'],
+            ['愛爾蘭','都柏林','歐洲',44.2,22.8,'🇮🇪'],['挪威','奧斯陸','歐洲',49.8,18.2,'🇳🇴'],['瑞典','斯德哥爾摩','歐洲',51.8,18.5,'🇸🇪'],
+            ['芬蘭','赫爾辛基','歐洲',54.2,17.8,'🇫🇮'],['丹麥','哥本哈根','歐洲',50.2,21.2,'🇩🇰'],['波蘭','華沙','歐洲',53.2,23.5,'🇵🇱'],
+            ['奧地利','維也納','歐洲',51.8,26.2,'🇦🇹'],['捷克','布拉格','歐洲',51.6,24.8,'🇨🇿'],['斯洛伐克','布拉提斯拉瓦','歐洲',52.6,25.6,'🇸🇰'],
+            ['匈牙利','布達佩斯','歐洲',52.8,26.6,'🇭🇺'],['羅馬尼亞','布加勒斯特','歐洲',54.5,27.8,'🇷🇴'],['保加利亞','索菲亞','歐洲',54.4,29.4,'🇧🇬'],
+            ['克羅埃西亞','薩格勒布','歐洲',51.8,27.8,'🇭🇷'],['斯洛維尼亞','盧比安納','歐洲',51.4,27.2,'🇸🇮'],['塞爾維亞','貝爾格勒','歐洲',53.2,28.2,'🇷🇸'],
+            ['波士尼亞與赫塞哥維納','塞拉耶佛','歐洲',52.4,28.5,'🇧🇦'],['蒙特內哥羅','波德戈里察','歐洲',52.8,29.2,'🇲🇪'],['阿爾巴尼亞','地拉那','歐洲',53.0,30.2,'🇦🇱'],
+            ['北馬其頓','史高比耶','歐洲',53.6,29.8,'🇲🇰'],['愛沙尼亞','塔林','歐洲',54.2,19.5,'🇪🇪'],['拉脫維亞','里加','歐洲',54.0,20.8,'🇱🇻'],
+            ['立陶宛','維爾紐斯','歐洲',53.8,22.0,'🇱🇹'],['烏克蘭','基輔','歐洲',55.8,24.5,'🇺🇦'],['白俄羅斯','明斯克','歐洲',54.8,22.5,'🇧🇾'],
+            ['摩爾多瓦','基希訥烏','歐洲',55.2,26.8,'🇲🇩'],['俄羅斯','莫斯科','歐洲',62.5,19.5,'🇷🇺'],['摩納哥','摩納哥','歐洲',49.2,28.5,'🇲🇨'],
+            ['安道爾','安道爾城','歐洲',47.4,29.2,'🇦🇩'],['聖馬利諾','聖馬利諾','歐洲',51.0,28.8,'🇸🇲'],['梵蒂岡','梵蒂岡城','歐洲',51.1,29.7,'🇻🇦'],
+            ['列支敦斯登','瓦都茲','歐洲',49.9,26.6,'🇱🇮'],['馬爾他','瓦萊塔','歐洲',51.5,33.2,'🇲🇹'],['科索沃','普里斯提納','歐洲',53.4,29.4,'🇽🇰'],
+
+            // 美洲 (35國)
+            ['美國','華盛頓哥倫比亞特區','美洲',18.5,31.5,'🇺🇸'],['加拿大','渥太華','美洲',17.5,21.5,'🇨🇦'],['墨西哥','墨西哥城','美洲',17.5,41.5,'🇲🇽'],
+            ['巴西','巴西利亞','美洲',30.5,64.5,'🇧🇷'],['阿根廷','布宜諾斯艾利斯','美洲',28.5,78.5,'🇦🇷'],['秘魯','利馬','美洲',25.2,61.5,'🇵🇪'],
+            ['智利','聖地牙哥','美洲',26.5,76.5,'🇨🇱'],['哥倫比亞','波哥大','美洲',25.2,52.5,'🇨🇴'],['委內瑞拉','卡拉卡斯','美洲',27.2,50.5,'🇻🇪'],
+            ['厄瓜多','基多','美洲',24.2,55.5,'🇪🇨'],['玻利維亞','蘇克雷','美洲',27.2,66.5,'🇧🇴'],['巴拉圭','亞松森','美洲',28.8,71.5,'🇵🇾'],
+            ['烏拉圭','蒙特維多','美洲',29.6,77.5,'🇺🇾'],['蓋亞那','喬治敦','美洲',28.8,51.8,'🇬🇾'],['蘇利南','巴拉馬利波','美洲',29.6,52.2,'🇸🇷'],
+            ['古巴','哈瓦那','美洲',22.8,42.5,'🇨🇺'],['牙買加','京斯敦','美洲',23.4,44.8,'🇯🇲'],['海地','太子港','美洲',24.5,44.5,'🇭🇹'],
+            ['多明尼加','聖多明哥','美洲',25.2,44.6,'🇩🇴'],['巴哈馬','拿索','美洲',23.8,40.5,'🇧🇸'],['瓜地馬拉','瓜地馬拉市','美洲',19.8,45.5,'🇬🇹'],
+            ['貝里斯','貝爾墨潘','美洲',20.4,44.6,'🇧🇿'],['宏都拉斯','德古西加巴','美洲',20.8,45.8,'🇭🇳'],['薩爾瓦多','聖薩爾瓦多','美洲',20.2,46.4,'🇸🇻'],
+            ['尼加拉瓜','馬納瓜','美洲',21.2,46.8,'🇳🇮'],['哥斯大黎加','聖荷西','美洲',21.6,48.2,'🇨🇷'],['巴拿馬','巴拿馬城','美洲',22.6,49.0,'🇵🇦'],
+            ['千里達及托巴哥','西班牙港','美洲',28.2,49.2,'🇹🇹'],['巴貝多','橋鎮','美洲',28.6,47.8,'🇧🇧'],['聖露西亞','卡斯特里','美洲',28.2,47.2,'🇱🇨'],
+            ['格瑞那達','聖喬治','美洲',28.0,48.4,'🇬🇩'],['聖文森及格瑞那丁','金斯敦','美洲',28.1,47.6,'🇻🇨'],['安地卡及巴布達','聖約翰','美洲',27.8,45.6,'🇦🇬'],
+            ['多米尼克','羅索','美洲',28.0,46.6,'🇩🇲'],['聖克里斯多福及尼維斯','巴斯特爾','美洲',27.4,45.8,'🇰🇳'],
+
+            // 非洲 (54國)
+            ['埃及','開羅','非洲',55.2,40.5,'🇪🇬'],['摩洛哥','拉巴特','非洲',45.2,36.5,'🇲🇦'],['南非','普利托利亞','非洲',53.5,73.5,'🇿🇦'],
+            ['肯亞','奈洛比','非洲',57.5,55.5,'🇰🇪'],['坦尚尼亞','多多馬','非洲',56.8,59.5,'🇹🇿'],['衣索比亞','阿迪斯阿貝巴','非洲',57.8,50.5,'🇪🇹'],
+            ['奈及利亞','阿布加','非洲',49.2,50.5,'🇳🇬'],['迦納','阿克拉','非洲',47.2,51.8,'🇬🇭'],['阿爾及利亞','阿爾及爾','非洲',48.2,36.8,'🇩🇿'],
+            ['突尼西亞','突尼斯','非洲',49.8,35.5,'🇹🇳'],['利比亞','的黎波里','非洲',51.5,38.5,'🇱🇾'],['蘇丹','喀土穆','非洲',55.5,46.5,'🇸🇩'],
+            ['南蘇丹','朱巴','非洲',55.2,51.5,'🇸🇸'],['索馬利亞','摩加迪休','非洲',59.8,53.2,'🇸🇴'],['吉布地','吉布地市','非洲',58.8,48.5,'🇩🇯'],
+            ['厄利垂亞','阿斯馬拉','非洲',57.4,46.8,'🇪🇷'],['烏干達','坎帕拉','非洲',56.0,54.2,'🇺🇬'],['盧安達','吉佳利','非洲',55.2,56.5,'🇷🇼'],
+            ['蒲隆地','基特加','非洲',55.2,57.8,'🇧🇮'],['剛果民主共和國','金夏沙','非洲',52.5,58.5,'🇨🇩'],['剛果共和國','布拉薩市','非洲',51.2,56.5,'🇨🇬'],
+            ['加彭','自由市','非洲',49.8,55.2,'🇬🇦'],['赤道幾內亞','馬拉博','非洲',49.5,53.8,'🇬🇶'],['喀麥隆','雅溫德','非洲',50.4,52.2,'🇨🇲'],
+            ['中非共和國','班基','非洲',52.4,51.5,'🇨🇫'],['查德','恩將納','非洲',52.2,47.5,'🇹🇩'],['尼日','尼阿美','非洲',48.5,46.5,'🇳🇪'],
+            ['馬利','巴馬科','非洲',45.8,46.2,'🇲🇱'],['茅利塔尼亞','諾克少','非洲',43.8,44.2,'🇲🇷'],['塞內加爾','達喀爾','非洲',42.8,47.2,'🇸🇳'],
+            ['甘比亞','班竹','非洲',42.9,48.0,'🇬🇲'],['幾內亞比索','比索','非洲',43.2,48.8,'🇬🇼'],['幾內亞','柯那克里','非洲',43.8,49.8,'🇬🇳'],
+            ['獅子山','自由城','非洲',44.2,50.8,'🇸🇱'],['賴比瑞亞','蒙羅維亞','非洲',44.8,51.8,'🇱🇷'],['象牙海岸','雅穆蘇克羅','非洲',46.0,51.5,'🇨🇮'],
+            ['布吉納法索','瓦加杜古','非洲',47.0,48.5,'🇧🇫'],['多哥','洛美','非洲',47.8,51.5,'🇹🇬'],['貝南','波多諾伏','非洲',48.2,51.0,'🇧🇯'],
+            ['安哥拉','羅安達','非洲',51.5,62.5,'🇦🇴'],['尚比亞','路沙卡','非洲',54.2,63.5,'🇿🇲'],['辛巴威','哈拉雷','非洲',55.0,66.2,'🇿🇼'],
+            ['馬拉威','里朗威','非洲',56.2,62.5,'🇲🇼'],['莫三比克','馬布多','非洲',56.5,67.5,'🇲🇿'],['納米比亞','溫荷克','非洲',51.5,68.5,'🇳🇦'],
+            ['波札那','嘉柏隆里','非洲',53.2,69.2,'🇧🇼'],['史瓦帝尼','墨巴本','非洲',55.2,71.2,'🇸🇿'],['賴索托','馬塞盧','非洲',54.0,73.0,'🇱🇸'],
+            ['馬達加斯加','安塔那那利佛','非洲',59.2,66.5,'🇲🇬'],['模里西斯','路易港','非洲',61.5,66.8,'🇲🇺'],['塞席爾','維多利亞','非洲',61.2,57.5,'🇸🇨'],
+            ['葛摩','莫洛尼','非洲',58.5,61.5,'🇰🇲'],['維德角','培亞','非洲',40.2,46.5,'🇨🇻'],['聖多美普林西比','聖多美','非洲',48.8,54.8,'🇸🇹'],
+
+            // 大洋洲 (14國 -> 合計共 195 國)
+            ['澳洲','坎培拉','大洋洲',82.8,69.5,'🇦🇺'],['紐西蘭','威靈頓','大洋洲',90.8,79.5,'🇳🇿'],['巴布亞紐幾內亞','莫士比港','大洋洲',85.2,57.5,'🇵🇬'],
+            ['斐濟','蘇瓦','大洋洲',92.5,65.5,'🇫🇯'],['索羅門群島','荷尼阿拉','大洋洲',88.5,58.8,'🇸🇧'],['萬那杜','維拉港','大洋洲',90.2,63.5,'🇻🇺'],
+            ['薩摩亞','阿皮亞','大洋洲',95.2,61.5,'🇼🇸'],['東加','努瓜婁發','大洋洲',94.5,66.5,'🇹🇴'],['吉里巴斯','塔拉瓦','大洋洲',92.2,53.5,'🇰🇮'],
+            ['密克羅尼西亞','帕利基爾','大洋洲',87.5,51.5,'🇫🇲'],['馬紹爾群島','馬久羅','大洋洲',90.5,50.5,'🇲🇭'],['帛琉','恩吉魯穆德','大洋洲',83.2,51.2,'🇵🇼'],
+            ['諾魯','亞倫','大洋洲',89.8,55.2,'🇳🇷'],['吐瓦魯','富納富提','大洋洲',92.8,58.5,'🇹🇻']
+        ];
+
+        const WORLD_195_COUNTRIES = RAW_195_COUNTRIES.map(([name, capital, region, x, y, flag]) => {
+            const rich = RICH_COUNTRY_INFO[name];
+            return {
+                name,
+                capital: rich ? rich.capital : capital,
+                region,
+                x,
+                y,
+                flag,
+                landmarks: rich ? rich.landmarks : `${capital}歷史中心、${name}國家博物館、${name}自然風景區`,
+                food: rich ? rich.food : `${name}傳統風味料理、當地特色街頭小吃與甜點`,
+                festival: rich ? rich.festival : `${name}國慶慶典、傳統文化藝術節`
+            };
+        });
+
+        /* =================================================================
+           4. 生日紀念預設資料
+           ================================================================= */
+        const INITIAL_BIRTHDAYS = [
+            {
+                id: 'bday-2026',
+                year: 2026,
+                title: '雙層粉彩草莓皇冠生日蛋糕',
+                photo: '',
+                wish: '👑 做自己喜歡的樣子！願新的一歲被溫柔與星光包圍，想去的地方都能出發，所有美好都如約而至！'
+            },
+            {
+                id: 'bday-2025',
+                year: 2025,
+                title: '蜜桃雲朵蠟燭許願蛋糕',
+                photo: '',
+                wish: '多喜樂，長安寧，永遠保持熱愛與好奇心，奔赴下一場山海！'
+            }
+        ];
+
+        const STORAGE_KEYS = {
+            FOOTPRINTS: 'mimi_party_footprints_v2',
+            BIRTHDAYS: 'mimi_party_birthdays_v1'
+        };
+
+        let footprintsList = JSON.parse(localStorage.getItem(STORAGE_KEYS.FOOTPRINTS) || 'null') || INITIAL_FOOTPRINTS;
+        // 自動修正舊快取中重慶（失效相對路徑）與河內（錯配下龍灣照片）的圖片網址
+        footprintsList = footprintsList.map(fp => {
+            if (fp.id === 'fp-1' && (!fp.img || fp.img.includes('洪崖洞.webp'))) {
+                return { ...fp, img: CHONGQING_HONGYADONG_IMG, landmark: '洪崖洞夜景 · 賽博朋克山城吊腳樓' };
+            }
+            if (fp.id === 'fp-2' && (!fp.img || fp.img.includes('1509030450996'))) {
+                return { ...fp, img: HANOI_STREET_IMG, landmark: '三十六古街與還劍湖 · 千年河內街景風情' };
+            }
+            return fp;
+        });
+        localStorage.setItem(STORAGE_KEYS.FOOTPRINTS, JSON.stringify(footprintsList));
+        let birthdaysList = JSON.parse(localStorage.getItem(STORAGE_KEYS.BIRTHDAYS) || 'null') || INITIAL_BIRTHDAYS;
+        let currentRegionFilter = 'ALL';
+        let currentSelectedCountryName = '法國';
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEYS.FOOTPRINTS, JSON.stringify(footprintsList));
+            localStorage.setItem(STORAGE_KEYS.BIRTHDAYS, JSON.stringify(birthdaysList));
+        }
+
+        /* =================================================================
+           5. 副標題頁籤切換邏輯
+           ================================================================= */
+        const subTabBtns = document.querySelectorAll('.sub-tab-btn');
+        const tabSections = document.querySelectorAll('.tab-section');
+
+        subTabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.tab;
+                subTabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === target));
+                tabSections.forEach(sec => sec.classList.toggle('active', sec.id === `section-${target}`));
+            });
+        });
+
+        window.toggleElement = function(id) {
+            document.getElementById(id).classList.toggle('hidden');
+        };
+
+        /* =================================================================
+           6. 渲染「足跡」拍立得卡片 + 自動帶入當地名勝景色圖
+           ================================================================= */
+        function autoFetchLandmarkImage(placeName) {
+            // 針對常見關鍵字對應精準地標美景圖，其餘自動生成專屬風景圖
+            const presetMap = [
+                { kw: '重慶', img: CHONGQING_HONGYADONG_IMG, desc: '洪崖洞夜景 · 賽博朋克山城吊腳樓' },
+                { kw: '河內', img: HANOI_STREET_IMG, desc: '三十六古街與還劍湖 · 千年河內街景風情' },
+                { kw: '胡志明', img: 'https://images.unsplash.com/photo-1583417319070-4a69db38a482?auto=format&fit=crop&w=900&q=80', desc: '金融塔與西貢河畔 · 現代繁華都會天際線' },
+                { kw: '上野', img: 'https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=900&q=80', desc: '上野恩賜公園 · 粉嫩櫻花大道與春日賞櫻勝地' },
+                { kw: '東京', img: 'https://images.unsplash.com/photo-1536098561742-ca998e48cbcc?auto=format&fit=crop&w=900&q=80', desc: '東京鐵塔與銀座都會 · 經典紅白地標夜景' },
+                { kw: '首爾', img: 'https://images.unsplash.com/photo-1538485399081-7191377e8241?auto=format&fit=crop&w=900&q=80', desc: '景福宮勤政殿 · 朝鮮王朝古典宮闕與北岳山景' },
+                { kw: '明洞', img: 'https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=900&q=80', desc: '明洞不夜城商圈 · 霓虹招牌與韓流購物街頭' },
+                { kw: '澎湖', img: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80', desc: '跨海大橋與蔚藍海岸 · 菊島碧海藍天風光' },
+                { kw: '小琉球', img: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=80', desc: '琉璃海珊瑚礁與綠蠵龜 · 陽光海島浮潛秘境' },
+                { kw: '台灣', img: 'https://images.unsplash.com/photo-1470004914212-05527e49370b?auto=format&fit=crop&w=900&q=80', desc: '台北 101 摩天大樓 · 台灣最具代表性城市天際線' },
+                { kw: '巴黎', img: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=900&q=80', desc: '艾菲爾鐵塔浪漫黃昏' },
+                { kw: '倫敦', img: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=900&q=80', desc: '泰晤士河畔大笨鐘與倫敦眼' },
+                { kw: '曼谷', img: 'https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=900&q=80', desc: '鄭王廟金碧輝煌河畔風光' },
+                { kw: '瑞士', img: 'https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=900&q=80', desc: '阿爾卑斯雪山與翡翠湖泊' }
+            ];
+            const found = presetMap.find(item => placeName.includes(item.kw));
+            if (found) return { img: found.img, landmark: found.desc };
+            return {
+                img: 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=900&q=80',
+                landmark: `${placeName} · 當地代表性著名風景`
+            };
+        }
+
+        function renderFootprintsGrid() {
+            const grid = document.getElementById('footprints-grid');
+            grid.innerHTML = '';
+            document.getElementById('footprint-total-count').textContent = footprintsList.length;
+
+            footprintsList.forEach(fp => {
+                const card = document.createElement('article');
+                card.className = 'polaroid-card flex flex-col justify-between';
+                card.innerHTML = `
+                    <div>
+                        <div class="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-[#FFF3E6] mb-3">
+                            <img src="${fp.img}" alt="${escapeHTML(fp.name)}"
+                                onerror="this.onerror=null;this.src='https://placehold.co/800x600/FFE4EC/FF6B8B?text=${encodeURIComponent(fp.name)}';"
+                                class="w-full h-full object-cover transition-transform duration-500 hover:scale-105">
+                            <span class="absolute top-2.5 left-2.5 bg-white/90 backdrop-blur-xs text-[#FF6B8B] text-[11px] font-bold px-2.5 py-1 rounded-full shadow-2xs">
+                                <i class="fa-solid fa-location-dot mr-1"></i>${escapeHTML(fp.country)}
+                            </span>
+                            <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+                                <button type="button" onclick="openEditFootprintModal('${fp.id}')" title="編輯地點與更換照片"
+                                    class="px-2.5 h-7 rounded-full bg-white/90 hover:bg-[#FFB830] text-[#4A3B36] hover:text-white text-[11px] font-bold flex items-center justify-center gap-1 shadow-2xs transition">
+                                    <i class="fa-solid fa-pen"></i> 編輯
+                                </button>
+                                <button type="button" onclick="removeFootprint('${fp.id}')" title="移除此足跡"
+                                    class="w-7 h-7 rounded-full bg-white/85 hover:bg-[#FF6B8B] text-[#8A766E] hover:text-white text-xs flex items-center justify-center shadow-2xs transition">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="px-1">
+                            <h3 class="font-serif-tc text-lg font-black text-[#4A3B36]">${escapeHTML(fp.name)}</h3>
+                            <p class="text-xs text-[#8A766E] mt-0.5 flex items-center gap-1">
+                                <i class="fa-solid fa-mountain-sun text-[#FFB830]"></i>
+                                <span>${escapeHTML(fp.landmark)}</span>
+                            </p>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            // 同步更新 195 國願望清單（自動移除已去過的國家）
+            renderWishlist195Map();
+        }
+
+        document.getElementById('new-fp-file').addEventListener('change', function(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+                document.getElementById('new-fp-img').value = evt.target.result;
+                showToast('已載入本機照片，點擊加入即可完成 ✨');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById('add-footprint-box').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const nameVal = document.getElementById('new-fp-name').value.trim();
+            const countryVal = document.getElementById('new-fp-country').value.trim();
+            const customImg = document.getElementById('new-fp-img').value.trim();
+            if (!nameVal || !countryVal) return;
+
+            const autoInfo = autoFetchLandmarkImage(nameVal + ' ' + countryVal);
+            footprintsList.unshift({
+                id: 'fp-' + Date.now(),
+                name: nameVal,
+                country: countryVal,
+                landmark: autoInfo.landmark,
+                img: customImg || autoInfo.img,
+                customEdited: Boolean(customImg)
+            });
+
+            saveData();
+            renderFootprintsGrid();
+            this.reset();
+            this.classList.add('hidden');
+            showToast(`已新增「${nameVal}」並自動帶入當地美景！已從願望清單移除「${countryVal}」✨`);
+        });
+
+        /* =================================================================
+           足跡卡片編輯與更換照片功能
+           ================================================================= */
+        window.openEditFootprintModal = function(id) {
+            const fp = footprintsList.find(item => item.id === id);
+            if (!fp) return;
+            document.getElementById('edit-fp-id').value = fp.id;
+            document.getElementById('edit-fp-name').value = fp.name;
+            document.getElementById('edit-fp-country').value = fp.country;
+            document.getElementById('edit-fp-landmark').value = fp.landmark;
+            document.getElementById('edit-fp-img').value = fp.img;
+            document.getElementById('edit-fp-preview').src = fp.img;
+            document.getElementById('edit-fp-file').value = '';
+            document.getElementById('edit-footprint-modal').classList.remove('hidden');
+        };
+
+        window.closeEditFootprintModal = function() {
+            document.getElementById('edit-footprint-modal').classList.add('hidden');
+        };
+
+        document.getElementById('edit-fp-img').addEventListener('input', function() {
+            const val = this.value.trim();
+            if (val) document.getElementById('edit-fp-preview').src = val;
+        });
+
+        document.getElementById('edit-fp-file').addEventListener('change', function(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+                document.getElementById('edit-fp-img').value = evt.target.result;
+                document.getElementById('edit-fp-preview').src = evt.target.result;
+                showToast('已預覽新照片，按「儲存修改」即可套用 ✨');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        window.resetFootprintDefaultImg = function() {
+            const nameVal = document.getElementById('edit-fp-name').value.trim();
+            const countryVal = document.getElementById('edit-fp-country').value.trim();
+            const autoInfo = autoFetchLandmarkImage(nameVal + ' ' + countryVal);
+            document.getElementById('edit-fp-img').value = autoInfo.img;
+            document.getElementById('edit-fp-landmark').value = autoInfo.landmark;
+            document.getElementById('edit-fp-preview').src = autoInfo.img;
+            showToast('已恢復為預設景點代表照片');
+        };
+
+        document.getElementById('edit-footprint-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = document.getElementById('edit-fp-id').value;
+            const idx = footprintsList.findIndex(item => item.id === id);
+            if (idx === -1) return;
+
+            const updatedName = document.getElementById('edit-fp-name').value.trim();
+            const updatedCountry = document.getElementById('edit-fp-country').value.trim();
+            const updatedLandmark = document.getElementById('edit-fp-landmark').value.trim();
+            const updatedImg = document.getElementById('edit-fp-img').value.trim() || autoFetchLandmarkImage(updatedName).img;
+
+            footprintsList[idx] = {
+                ...footprintsList[idx],
+                name: updatedName,
+                country: updatedCountry,
+                landmark: updatedLandmark,
+                img: updatedImg,
+                customEdited: true
+            };
+
+            saveData();
+            renderFootprintsGrid();
+            closeEditFootprintModal();
+            showToast(`已更新「${updatedName}」的照片與資訊 ✨`);
+        });
+
+        window.removeFootprint = function(id) {
+            footprintsList = footprintsList.filter(item => item.id !== id);
+            saveData();
+            renderFootprintsGrid();
+            showToast('已更新足跡與 195 國願望清單');
+        };
+
+        /* =================================================================
+           7. 渲染「願望清單」（全世界 195 國標準地圖，自動移除已去過國家）
+           ================================================================= */
+        function checkCountryVisited(countryName) {
+            return footprintsList.some(fp => {
+                const c = (fp.country || '').trim();
+                const n = (fp.name || '').trim();
+                return c === countryName || n.includes(countryName) || countryName.includes(c) && c.length >= 2;
+            });
+        }
+
+        function renderWishlist195Map() {
+            const dotsLayer = document.getElementById('world-195-dots-layer');
+            const pillsGrid = document.getElementById('wishlist-country-pills');
+            const keyword = (document.getElementById('wishlist-search-input').value || '').trim().toLowerCase();
+
+            dotsLayer.innerHTML = '';
+            pillsGrid.innerHTML = '';
+
+            let visitedCount = 0;
+            let unvisitedCount = 0;
+            let firstUnvisited = null;
+
+            WORLD_195_COUNTRIES.forEach(c => {
+                const isVisited = checkCountryVisited(c.name);
+                if (isVisited) visitedCount++;
+                else {
+                    unvisitedCount++;
+                    if (!firstUnvisited) firstUnvisited = c;
+                }
+
+                // 1) 繪製在 195 國地圖上
+                const dot = document.createElement('button');
+                dot.type = 'button';
+                dot.className = `world-dot ${isVisited ? 'visited' : 'unvisited'} ${c.name === currentSelectedCountryName ? 'selected' : ''}`;
+                dot.style.left = c.x + '%';
+                dot.style.top = c.y + '%';
+                dot.title = isVisited ? `${c.name}（已去過，已從願望清單移除）` : `${c.flag} ${c.name}｜首都：${c.capital}`;
+                dot.addEventListener('click', () => {
+                    if (isVisited) {
+                        showToast(`「${c.name}」已在您的足跡中去過囉，故不在願望清單內！`);
+                        return;
+                    }
+                    selectWishlistCountry(c.name);
+                });
+                dotsLayer.appendChild(dot);
+
+                // 2) 若尚未去過，列入願望清單國家列表（支援洲別與關鍵字篩選）
+                if (!isVisited) {
+                    const matchRegion = currentRegionFilter === 'ALL' || c.region === currentRegionFilter;
+                    const matchKeyword = !keyword || c.name.toLowerCase().includes(keyword) || c.capital.toLowerCase().includes(keyword);
+                    if (matchRegion && matchKeyword) {
+                        const pill = document.createElement('button');
+                        pill.type = 'button';
+                        const isSel = c.name === currentSelectedCountryName;
+                        pill.className = `text-left px-3 py-2 rounded-xl border text-xs transition flex items-center gap-1.5 truncate ${
+                            isSel
+                                ? 'bg-[#FF6B8B] text-white border-[#FF6B8B] font-bold shadow-xs'
+                                : 'bg-white hover:bg-[#FFF0F4] text-[#4A3B36] border-[#F0DFD3]'
+                        }`;
+                        pill.innerHTML = `<span>${c.flag}</span><span class="truncate">${escapeHTML(c.name)}</span>`;
+                        pill.addEventListener('click', () => selectWishlistCountry(c.name));
+                        pillsGrid.appendChild(pill);
+                    }
+                }
+            });
+
+            document.getElementById('wl-remaining-count').textContent = unvisitedCount;
+            document.getElementById('wl-visited-count').textContent = visitedCount;
+
+            // 若目前選中的國家剛被標記為「已去過」而從願望清單移除，自動切換至下一個未去過國家
+            if (checkCountryVisited(currentSelectedCountryName) && firstUnvisited) {
+                currentSelectedCountryName = firstUnvisited.name;
+            }
+            updateSelectedCountryCard();
+        }
+
+        function selectWishlistCountry(countryName) {
+            currentSelectedCountryName = countryName;
+            renderWishlist195Map();
+            document.getElementById('selected-country-detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function updateSelectedCountryCard() {
+            const c = WORLD_195_COUNTRIES.find(item => item.name === currentSelectedCountryName);
+            if (!c) return;
+            document.getElementById('sc-flag').textContent = c.flag;
+            document.getElementById('sc-name').textContent = c.name;
+            document.getElementById('sc-capital').textContent = c.capital;
+            document.getElementById('sc-landmarks').textContent = c.landmarks;
+            document.getElementById('sc-food').textContent = c.food;
+            document.getElementById('sc-festival').textContent = c.festival;
+
+            document.getElementById('sc-mark-visited-btn').onclick = () => {
+                const autoImg = autoFetchLandmarkImage(c.name + ' ' + c.capital);
+                footprintsList.unshift({
+                    id: 'fp-' + Date.now(),
+                    name: `${c.name} · ${c.capital}`,
+                    country: c.name,
+                    landmark: c.landmarks.split('、')[0] + ' · 當地著名風景',
+                    img: autoImg.img
+                });
+                saveData();
+                renderFootprintsGrid();
+                triggerGrandCelebration();
+                showToast(`🎉 恭喜解鎖「${c.name}」！已加入足跡並從願望清單移除！`);
+            };
+        }
+
+        document.querySelectorAll('.region-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentRegionFilter = btn.dataset.region;
+                document.querySelectorAll('.region-btn').forEach(b => {
+                    const active = b.dataset.region === currentRegionFilter;
+                    b.className = active
+                        ? 'region-btn bg-[#FF6B8B] text-white text-xs font-bold px-3 py-1.5 rounded-full'
+                        : 'region-btn bg-white text-[#4A3B36] border border-[#EBD8C8] text-xs font-medium px-3 py-1.5 rounded-full';
+                });
+                renderWishlist195Map();
+            });
+        });
+
+        document.getElementById('wishlist-search-input').addEventListener('input', renderWishlist195Map);
+
+        /* =================================================================
+           8. 渲染「生日紀念」年度蛋糕與祝福館
+           ================================================================= */
+        function createBirthdayCakeSVG() {
+            return `
+                <div class="w-full h-48 rounded-2xl bg-gradient-to-b from-[#FFF5F8] to-[#FFFDF5] border border-[#F5DCE2] flex items-center justify-center relative overflow-hidden">
+                    <svg class="w-40 h-40" viewBox="0 0 180 160" fill="none">
+                        <!-- 蠟燭與火焰 -->
+                        <rect x="85" y="18" width="10" height="24" rx="4" fill="#FFE066" stroke="#E09F1F" stroke-width="1.8"/>
+                        <path d="M90 5 C95 12, 95 16, 90 18 C85 16, 85 12, 90 5 Z" fill="#FF6B8B"/>
+                        <!-- 上層蛋糕 -->
+                        <rect x="52" y="42" width="76" height="34" rx="12" fill="#FFFFFF" stroke="#E8C5CE" stroke-width="2"/>
+                        <path d="M52 54 Q62 63 71 54 Q80 63 90 54 Q100 63 109 54 Q118 63 128 54" stroke="#FF9AA2" stroke-width="6" stroke-linecap="round"/>
+                        <!-- 下層蛋糕 -->
+                        <rect x="34" y="76" width="112" height="44" rx="14" fill="#FFFFFF" stroke="#E8C5CE" stroke-width="2"/>
+                        <path d="M34 89 Q48 100 62 89 Q76 100 90 89 Q104 100 118 89 Q132 100 146 89" stroke="#A8D8EA" stroke-width="7" stroke-linecap="round"/>
+                        <!-- 草莓點綴 -->
+                        <circle cx="66" cy="40" r="7" fill="#FF6B8B"/>
+                        <circle cx="114" cy="40" r="7" fill="#FF6B8B"/>
+                        <circle cx="52" cy="74" r="6" fill="#FFB830"/>
+                        <circle cx="128" cy="74" r="6" fill="#FFB830"/>
+                        <!-- 蛋糕盤 -->
+                        <ellipse cx="90" cy="125" rx="68" ry="8" fill="#FFFDF8" stroke="#DFC79E" stroke-width="2"/>
+                    </svg>
+                </div>
+            `;
+        }
+
+        function renderBirthdayCards() {
+            const grid = document.getElementById('birthday-cards-grid');
+            grid.innerHTML = '';
+
+            const sorted = [...birthdaysList].sort((a, b) => Number(b.year) - Number(a.year));
+            sorted.forEach(item => {
+                const card = document.createElement('article');
+                card.className = 'polaroid-card flex flex-col justify-between gap-3';
+                const visual = item.photo
+                    ? `<img src="${item.photo}" alt="${escapeHTML(item.title)}" class="w-full h-48 object-cover rounded-2xl border border-[#F5DCE2]">`
+                    : createBirthdayCakeSVG();
+
+                card.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="bg-gradient-to-r from-[#FF6B8B] to-[#FFB830] text-white text-xs font-bold px-3.5 py-1 rounded-full shadow-2xs">
+                                🎂 ${escapeHTML(String(item.year))} 年生日紀念
+                            </span>
+                            <button type="button" onclick="deleteBirthday('${item.id}')" title="刪除" class="text-xs text-[#B8A59E] hover:text-[#FF6B8B] p-1">
+                                <i class="fa-regular fa-trash-can"></i>
+                            </button>
+                        </div>
+                        ${visual}
+                        <div>
+                            <h3 class="font-serif-tc text-lg font-black text-[#4A3B36]">${escapeHTML(item.title)}</h3>
+                            <p class="text-xs text-[#6B5750] mt-2 leading-relaxed bg-[#FFF9F2] p-3.5 rounded-2xl border border-[#F4E3D6]">
+                                <i class="fa-solid fa-crown text-[#FFB830] mr-1"></i>${escapeHTML(item.wish)}
+                            </p>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        document.getElementById('add-birthday-box').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const year = parseInt(document.getElementById('bday-year').value, 10);
+            const title = document.getElementById('bday-title').value.trim();
+            const wish = document.getElementById('bday-wish').value.trim();
+            const fileInput = document.getElementById('bday-photo');
+
+            const finishSave = (photoData) => {
+                birthdaysList.push({
+                    id: 'bday-' + Date.now(),
+                    year,
+                    title,
+                    photo: photoData || '',
+                    wish
+                });
+                saveData();
+                renderBirthdayCards();
+                this.reset();
+                this.classList.add('hidden');
+                triggerGrandCelebration();
+                showToast(`🎂 已收藏 ${year} 年生日紀念！`);
+            };
+
+            if (fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (evt) => finishSave(evt.target.result);
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                finishSave('');
+            }
+        });
+
+        window.deleteBirthday = function(id) {
+            birthdaysList = birthdaysList.filter(b => b.id !== id);
+            saveData();
+            renderBirthdayCards();
+            showToast('已移除該生日紀念');
+        };
+
+        /* =================================================================
+           9. 工具函式與網頁載入啟動
+           ================================================================= */
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-text').textContent = msg;
+            box.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => box.classList.remove('show'), 2800);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderFootprintsGrid();
+            renderBirthdayCards();
+            // 打開網頁瞬間啟動抽拉霸流動特效與浮誇慶生撒花！
+            runSlotMachineAnimation();
+            setTimeout(triggerGrandCelebration, 250);
+        });
+    </script>
+</body>
+</html>
